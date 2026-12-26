@@ -3,7 +3,7 @@ import {
   worldGeometry,
   type Change,
   type RecordData,
-} from "./domain";
+} from "./domain.ts";
 
 /** Builds one atomic, undoable command for deleting a persisted record. */
 export function deleteRecordChanges(

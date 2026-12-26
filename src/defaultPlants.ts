@@ -1,9 +1,9 @@
-import { makeRecord, type RecordData } from "./domain";
+import { makeRecord, type RecordData } from "./domain.ts";
 import {
   defaultPlantIconVariant,
   plantIcons,
   type PlantIconId,
-} from "./plantAppearance";
+} from "./plantAppearance.ts";
 
 export const defaultPlantsVersion = "2";
 const marker = "defaultPlantsVersion";

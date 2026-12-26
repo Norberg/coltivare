@@ -3,7 +3,7 @@ import {
   plantIconVariants,
   type PlantIconId,
   type PlantIconVariantId,
-} from "./plantAppearance";
+} from "./plantAppearance.ts";
 export type Kind =
   | "workspace"
   | "garden"
@@ -678,7 +678,12 @@ export function parseSnapshot(value: unknown): Snapshot {
             (current && current.kind !== changed.kind) ||
             (changed.id !== h.id &&
               changed.gardenId !== h.id &&
-              changed.kind !== "plant")
+              changed.kind !== "plant" &&
+              !(
+                changed.kind === "workspace" &&
+                current?.kind === "workspace" &&
+                [c.before?.lastGardenId, c.after?.lastGardenId].includes(h.id)
+              ))
           )
             throw new DomainError(
               "validation",

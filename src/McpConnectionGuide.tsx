@@ -51,9 +51,9 @@ export function McpConnectionGuide({
     <section className="mcp-connection-guide">
       <h2>Anslut en MCP-klient</h2>
       <p>
-        Anslut en betrodd AI-assistent som får läsa och säkerhetskopiera din
-        molnarbetsyta. Den kan inte ändra den eller läsa data som bara finns
-        lokalt i webbläsaren.
+        Anslut en betrodd AI-assistent till din molnarbetsyta. Välj mellan
+        enbart läsning och läsning med skrivbehörighet. Lokala data i
+        webbläsaren delas inte.
       </p>
       <ol>
         <li>
@@ -61,9 +61,10 @@ export function McpConnectionGuide({
           <code>{endpoint}</code>
         </li>
         <li>
-          Välj <strong>Logga in</strong> i klienten. Logga in som vanligt och
-          godkänn åtkomsten i webbläsaren. Du behöver inte kopiera någon nyckel
-          eller token.
+          Välj <strong>Logga in</strong> i klienten. Logga in som vanligt, välj
+          behörighet och godkänn åtkomsten i webbläsaren. Läsning är förvalt. Om
+          du vill byta behörighet senare, återkalla åtkomsten här och logga in
+          på nytt i klienten.
         </li>
         <li>
           Gå tillbaka till klienten och be den lista dina trädgårdar eller skapa

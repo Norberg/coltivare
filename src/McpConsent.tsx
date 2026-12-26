@@ -30,6 +30,7 @@ export function McpConsent({
   const [details, setDetails] = useState<OAuthAuthorizationDetails>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allowWrite, setAllowWrite] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -55,6 +56,13 @@ export function McpConsent({
     setBusy(true);
     setError("");
     try {
+      if (allow) {
+        const { error } = await client.rpc("coltivare_mcp_choose_access", {
+          request_id: authorizationId,
+          allow_write: allowWrite,
+        });
+        if (error) throw error;
+      }
       const options = { skipBrowserRedirect: true };
       const result = allow
         ? await client.auth.oauth.approveAuthorization(authorizationId, options)
@@ -77,8 +85,8 @@ export function McpConsent({
         <>
           <p>
             <strong>{details.client.name || "En MCP-klient"}</strong> vill läsa
-            och säkerhetskopiera din molnarbetsyta. Klienten kan inte ändra
-            eller radera odlingsdata.
+            och säkerhetskopiera din molnarbetsyta. Du väljer om den också får
+            göra ändringar.
           </p>
           <p>
             Inloggad som {details.user.email}. Fortsätt bara om du nyss startade
@@ -92,6 +100,33 @@ export function McpConsent({
               Begärda kontouppgifter: <code>{details.scope}</code>
             </p>
           )}
+          <fieldset disabled={busy}>
+            <legend>Behörighet</legend>
+            <label className="field">
+              <input
+                type="radio"
+                name="mcp-access"
+                checked={!allowWrite}
+                onChange={() => setAllowWrite(false)}
+              />{" "}
+              Bara läsa och skapa backup (rekommenderas)
+            </label>
+            <label className="field">
+              <input
+                type="radio"
+                name="mcp-access"
+                checked={allowWrite}
+                onChange={() => setAllowWrite(true)}
+              />{" "}
+              Läsa och skriva
+            </label>
+            {allowWrite && (
+              <p>
+                Klienten kan ändra, radera och ersätta hela molnarbetsytan. Välj
+                detta bara om du vill ge den behörigheten.
+              </p>
+            )}
+          </fieldset>
           <div className="actions">
             <button onClick={() => void decide(false)} disabled={busy}>
               Neka
@@ -101,7 +136,9 @@ export function McpConsent({
               onClick={() => void decide(true)}
               disabled={busy}
             >
-              Tillåt läsning och backup
+              {allowWrite
+                ? "Tillåt läsning och skrivning"
+                : "Tillåt läsning och backup"}
             </button>
           </div>
         </>

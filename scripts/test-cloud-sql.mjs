@@ -47,6 +47,8 @@ try {
     "supabase/migrations/202610130001_mcp_oauth.sql",
     "supabase/migrations/202610140001_mcp_reader_rls.sql",
     "tests/sql/mcp-oauth.sql",
+    "supabase/migrations/202610150001_mcp_edit.sql",
+    "tests/sql/mcp-edit.sql",
   ]) {
     console.log(
       docker(

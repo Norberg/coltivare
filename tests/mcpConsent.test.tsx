@@ -6,6 +6,7 @@ import { McpConsent } from "../src/McpConsent";
 
 test.each([
   ["Tillåt läsning och backup", "approveAuthorization"],
+  ["Tillåt läsning och skrivning", "approveAuthorization"],
   ["Neka", "denyAuthorization"],
 ] as const)(
   "requests consent only on an explicit %s decision",
@@ -27,7 +28,8 @@ test.each([
         data: { redirect_url: "javascript:void(0)" },
       })),
     };
-    const client = { auth: { oauth } } as unknown as SupabaseClient;
+    const rpc = jest.fn(async () => ({ error: null }));
+    const client = { auth: { oauth }, rpc } as unknown as SupabaseClient;
     render(
       <StrictMode>
         <McpConsent client={client} authorizationId="request-1" />
@@ -37,12 +39,21 @@ test.each([
     expect(oauth.getAuthorizationDetails).toHaveBeenCalledTimes(1);
     expect(oauth.approveAuthorization).not.toHaveBeenCalled();
     expect(oauth.denyAuthorization).not.toHaveBeenCalled();
+    const write = label === "Tillåt läsning och skrivning";
+    if (write)
+      fireEvent.click(screen.getByRole("radio", { name: "Läsa och skriva" }));
     fireEvent.click(screen.getByRole("button", { name: label }));
-    expect(oauth[method]).toHaveBeenCalledWith("request-1", {
-      skipBrowserRedirect: true,
-    });
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Det gick inte att slutföra begäran",
     );
+    if (method === "approveAuthorization") {
+      expect(rpc).toHaveBeenCalledWith("coltivare_mcp_choose_access", {
+        request_id: "request-1",
+        allow_write: write,
+      });
+    } else expect(rpc).not.toHaveBeenCalled();
+    expect(oauth[method]).toHaveBeenCalledWith("request-1", {
+      skipBrowserRedirect: true,
+    });
   },
 );

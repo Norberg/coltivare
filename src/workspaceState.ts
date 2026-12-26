@@ -1,5 +1,5 @@
-import { isSeedOnlyWorkspace, seedDefaultPlants } from "./defaultPlants";
-import type { Repository } from "./repository";
+import { isSeedOnlyWorkspace, seedDefaultPlants } from "./defaultPlants.ts";
+import type { Repository } from "./repository.ts";
 import {
   DomainError,
   makeRecord,
@@ -9,7 +9,7 @@ import {
   type History,
   type RecordData,
   type Snapshot,
-} from "./domain";
+} from "./domain.ts";
 
 // Pure workspace operations. The cloud adapter saves the resulting state atomically.
 export class WorkspaceState implements Repository {

@@ -4,7 +4,8 @@ En svensk webbapp för att rita trädgården och dokumentera faktisk odling öve
 tid. Som standard lagras odlingsdata i webbläsarens IndexedDB utan backend
 eller inloggning. Valfri Supabase-lagring med konto ger åtkomst från flera
 enheter; se [installation och användning](docs/supabase.md). Molnarbetsytan
-kan även läsas och säkerhetskopieras via en [skrivskyddad MCP-server](docs/mcp.md).
+kan även läsas, säkerhetskopieras och med ditt godkännande redigeras via
+[MCP](docs/mcp.md).
 
 Den lokala implementationen omfattar P0 i [REQUIREMENTS.md](REQUIREMENTS.md), med lokal
 lagring, kartredigering, odlingshistorik och portabel backup. Testtäckning,
