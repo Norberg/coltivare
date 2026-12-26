@@ -423,4 +423,31 @@ test("creates, lists and updates seeds via MCP and rejects unsafe seed links", a
   expect(
     content(await call("lista_poster", { kind: "seed" })).records[0],
   ).toMatchObject({ seedStatus: "have", quantity: 2 });
+
+  expect(
+    content(
+      await call("redigera_poster", {
+        expectedVersion: 3,
+        operations: [
+          ...operations,
+          { action: "update", id: plantingId, fields: { seedId } },
+        ],
+      }),
+    ).version,
+  ).toBe(4);
+  expect(
+    content(await call("lista_poster", { kind: "planting" })).records[0],
+  ).toMatchObject({ id: plantingId, seedId });
+
+  expect(
+    content(
+      await call("redigera_poster", {
+        expectedVersion: 4,
+        operations: [{ action: "delete", id: seedId }],
+      }),
+    ).version,
+  ).toBe(5);
+  expect(
+    content(await call("lista_poster", { kind: "planting" })).records[0],
+  ).not.toHaveProperty("seedId");
 });

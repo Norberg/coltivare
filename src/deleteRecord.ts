@@ -85,6 +85,15 @@ export function deleteRecordChanges(
       changes.push({ before: candidate, after });
     }
     if (
+      record.kind === "seed" &&
+      candidate.kind === "planting" &&
+      candidate.seedId === record.id
+    ) {
+      const after = { ...candidate };
+      delete after.seedId;
+      changes.push({ before: candidate, after });
+    }
+    if (
       record.kind === "garden" &&
       candidate.kind === "workspace" &&
       candidate.lastGardenId === record.id

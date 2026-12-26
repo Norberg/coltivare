@@ -62,6 +62,7 @@ export interface RecordData {
   unknownStart?: boolean;
   layer?: "actual";
   plantId?: string;
+  seedId?: string;
   plantingId?: string;
   objectId?: string;
   count?: number;
@@ -404,6 +405,7 @@ export function validateRecords(records: RecordData[]) {
       "unknownStart",
       "layer",
       "plantId",
+      "seedId",
       "plantingId",
       "objectId",
       "count",
@@ -595,6 +597,11 @@ export function validateRecords(records: RecordData[]) {
         fail("Planteringen tillhör en annan trädgård.");
       if (r.objectId && ref(r.objectId, "object").gardenId !== r.gardenId)
         fail("Ytan tillhör en annan trädgård.");
+    }
+    if (r.seedId !== undefined) {
+      if (r.kind !== "planting")
+        fail("Endast planteringar kan kopplas till en fröpost.");
+      ref(r.seedId, "seed");
     }
     if (r.kind === "seed") {
       if (!r.seedStatus || !Object.hasOwn(seedStatuses, r.seedStatus))

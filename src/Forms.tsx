@@ -654,6 +654,32 @@ export function RecordForm({
             value={draft.count}
             onChange={(v) => edit({ count: numberValue(v) })}
           />
+          <label className="field">
+            Frö / sort (valfri)
+            <select
+              aria-label="Frö / sort"
+              value={draft.seedId || ""}
+              onChange={(e) =>
+                edit({ seedId: e.target.value || undefined })
+              }
+            >
+              <option value="">Inget kopplat frö</option>
+              {records
+                .filter((r) => r.kind === "seed")
+                .sort(
+                  (a, b) =>
+                    a.name.localeCompare(b.name, "sv") ||
+                    (a.variety || "").localeCompare(b.variety || "", "sv"),
+                )
+                .map((seed) => (
+                  <option key={seed.id} value={seed.id}>
+                    {seed.name}
+                    {seed.variety ? ` – ${seed.variety}` : ""}
+                    {seed.supplier ? ` (${seed.supplier})` : ""}
+                  </option>
+                ))}
+            </select>
+          </label>
           <p>
             Registrerade växter:{" "}
             {plantingPlants(draft)

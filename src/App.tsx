@@ -1178,6 +1178,24 @@ export function App({
                           .join(", ")}
                       </p>
                     )}
+                    {planting?.seedId &&
+                      (() => {
+                        const linkedSeed = records.find(
+                          (r) => r.id === planting.seedId,
+                        );
+                        if (!linkedSeed) return null;
+                        return (
+                          <p className="hint">
+                            Frö: {linkedSeed.name}
+                            {linkedSeed.variety
+                              ? ` – ${linkedSeed.variety}`
+                              : ""}
+                            {linkedSeed.supplier
+                              ? ` (${linkedSeed.supplier})`
+                              : ""}
+                          </p>
+                        );
+                      })()}
                     {chosen.unknownStart && <p>Etableringsdatum saknas.</p>}
                     <div className="stack">
                       {chosen.geometry && (
@@ -1845,6 +1863,27 @@ function Seeds({
                       <dd>{seed.bestBefore}</dd>
                     </div>
                   )}
+                  {(() => {
+                    const linkedPlantings = records.filter(
+                      (r) => r.kind === "planting" && r.seedId === seed.id,
+                    );
+                    if (linkedPlantings.length === 0) return null;
+                    return (
+                      <div>
+                        <dt>Planterad</dt>
+                        <dd>
+                          {linkedPlantings
+                            .map((p) => {
+                              const g = records.find(
+                                (r) => r.id === p.gardenId,
+                              );
+                              return g ? `${p.name} (${g.name})` : p.name;
+                            })
+                            .join(", ")}
+                        </dd>
+                      </div>
+                    );
+                  })()}
                 </dl>
                 {seed.notes && <p className="seed-notes">{seed.notes}</p>}
                 <div className="seed-card-footer">

@@ -16,7 +16,7 @@ export const editTools = [
   {
     name: "redigera_poster",
     description:
-      "Save an atomic batch of creates, patches and deletes. Use arbetsytestatus to get expectedVersion first. Supports all record kinds and fields: gardens, objects, grids, plant catalogue, seeds (fröer: name, variety, seedStatus have/wish/empty, plantId, preSowTime, sowTime, transplantTime, harvestTime, supplier, price, link, quantity, unit, bestBefore, notes), mixed plantings, placements and journal. Read existing records first. A physical move ends the old placement and creates a new one in one batch; a drawing correction only patches geometry. Use caller-chosen UUIDs to link new records in the same batch. Pass gardenId to make map edits undoable. Ask before deleting.",
+      "Save an atomic batch of creates, patches and deletes. Use arbetsytestatus to get expectedVersion first. Supports all record kinds and fields: gardens, objects, grids, plant catalogue, seeds (fröer: name, variety, seedStatus have/wish/empty, plantId, preSowTime, sowTime, transplantTime, harvestTime, supplier, price, link, quantity, unit, bestBefore, notes), mixed plantings (optional seedId links a planting to a seed), placements and journal. Read existing records first. A physical move ends the old placement and creates a new one in one batch; a drawing correction only patches geometry. Use caller-chosen UUIDs to link new records in the same batch. Pass gardenId to make map edits undoable. Ask before deleting.",
     annotations: { readOnlyHint: false, destructiveHint: true },
     inputSchema: {
       type: "object",
