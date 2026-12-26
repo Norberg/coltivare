@@ -37,6 +37,12 @@ import { MixturePicker } from "./MixturePicker";
 import { PlantSelectOptions } from "./PlantOptions";
 import { deleteRecordChanges } from "./deleteRecord";
 
+const plantingStartEventTypes = [
+  "Sådd",
+  "Utplantering",
+  "Omskolning",
+] as const;
+
 export function App({
   repository,
   storageMode = "local",
@@ -104,6 +110,7 @@ export function App({
   }, [placementDraft]);
   const [plantingToPlace, setPlantingToPlace] = useState<string>();
   const [from, setFrom] = useState(date);
+  const [startEventType, setStartEventType] = useState("");
   const [last, setLast] = useState("");
   const [unknown, setUnknown] = useState(false);
   const [bound, setBound] = useState("");
@@ -292,6 +299,7 @@ export function App({
       setPlacementDraft(g);
       setDirty(true);
       setFrom(date);
+      setStartEventType("");
       return;
     }
     const record = makeRecord(
@@ -340,6 +348,12 @@ export function App({
       setError("Välj eller skapa en växt först.");
       return;
     }
+    if (!unknown && from && !startEventType) {
+      setError(
+        "Välj journalhändelse för startdatumet (Sådd, Utplantering eller Omskolning).",
+      );
+      return;
+    }
     const p =
       existing ||
       makeRecord("planting", workspace.id, {
@@ -372,14 +386,28 @@ export function App({
       unknownStart: unknown,
       objectId: bound || undefined,
     });
+    const journalEvent =
+      !unknown && from && startEventType
+        ? makeRecord("event", workspace.id, {
+            gardenId: garden.id,
+            targetId: p.id,
+            eventType: startEventType,
+            date: from,
+          })
+        : undefined;
     try {
       await save(
-        [...(existing ? [] : [{ after: p }]), { after: placement }],
+        [
+          ...(existing ? [] : [{ after: p }]),
+          { after: placement },
+          ...(journalEvent ? [{ after: journalEvent }] : []),
+        ],
         true,
       );
       setPlacementDraft(undefined);
       setDirty(false);
       setPlantingToPlace(undefined);
+      setStartEventType("");
       setTool("select");
       setSelected(placement.id);
       setDate(placement.startDate || date);
@@ -1037,6 +1065,23 @@ export function App({
                       type="date"
                       onChange={setFrom}
                     />
+                    {!unknown && from && (
+                      <label className="field">
+                        Journalhändelse för startdatum
+                        <select
+                          value={startEventType}
+                          aria-label="Journalhändelse för startdatum"
+                          onChange={(e) => setStartEventType(e.target.value)}
+                        >
+                          <option value="">Välj journalhändelse</option>
+                          {plantingStartEventTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <Field
                       label="Sista dagen på platsen"
                       value={last}
@@ -1084,6 +1129,7 @@ export function App({
                     <button
                       onClick={() => {
                         setPlacementDraft(undefined);
+                        setStartEventType("");
                         setDirty(false);
                       }}
                     >
