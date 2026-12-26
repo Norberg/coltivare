@@ -45,6 +45,9 @@ jobs:
       - name: Run unit tests
         run: pnpm test
 
+      - name: Run cloud SQL security tests
+        run: pnpm test:cloud-sql
+
       - name: Build
         run: pnpm build
         env:

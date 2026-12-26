@@ -51,6 +51,8 @@ try {
     "supabase/migrations/202610160001_mcp_approval_receipt.sql",
     "supabase/migrations/202610170001_seed_record_kind.sql",
     "tests/sql/mcp-edit.sql",
+    "supabase/migrations/202610180001_harden_authenticated_rls.sql",
+    "tests/sql/authenticated-rls.sql",
   ]) {
     console.log(
       docker(
