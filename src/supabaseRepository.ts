@@ -204,11 +204,17 @@ export class SupabaseRepository implements Repository {
   }
   private async mutate(operation: (state: WorkspaceState) => Promise<void>) {
     return this.run(async () => {
+      const previousVersion = this.cached?.version;
       const { cloud, state } = await this.load(true);
-      await state.list();
-      await operation(state);
-      await this.persist(cloud.version, state);
-      this.emit();
+      try {
+        await state.list();
+        await operation(state);
+        await this.persist(cloud.version, state);
+        this.emit();
+      } catch (error) {
+        if (cloud.version !== previousVersion) this.emit();
+        throw error;
+      }
     });
   }
   commit(changes: Change[], gardenId?: string) {

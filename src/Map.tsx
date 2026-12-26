@@ -59,6 +59,7 @@ export function GardenMap(p: Props) {
   const [multi, setMulti] = useState(false);
   const [marked, setMarked] = useState<string[]>([]);
   const [savingGroup, setSavingGroup] = useState(false);
+  const savingMoveIds = useRef(new Set<string>());
   const [failedGroup, setFailedGroup] = useState<Change[]>();
   const [gesture, setGesture] = useState<{
     start: Point;
@@ -376,7 +377,7 @@ export function GardenMap(p: Props) {
               if (e.button !== 0 || (p.tool !== "select" && p.tool !== "move"))
                 return;
               e.stopPropagation();
-              if (savingGroup) return;
+              if (savingGroup || savingMoveIds.current.has(r.id)) return;
               if (!p.onSelect(r.id)) return;
               if (p.tool === "move" && multi) {
                 if (r.locked) return;
@@ -540,6 +541,7 @@ export function GardenMap(p: Props) {
                     }}
                     onPointerDown={(e) => {
                       if (e.button !== 0) return;
+                      if (savingGroup || savingMoveIds.current.has(r.id)) return;
                       e.stopPropagation();
                       svg.current?.setPointerCapture(e.pointerId);
                       beginGesture({
@@ -813,7 +815,13 @@ export function GardenMap(p: Props) {
                         rotation: g.rotation - parent.rotation,
                       }
                     : g;
-                  await p.onMove(gesture.record, local);
+                  const recordId = gesture.record.id;
+                  savingMoveIds.current.add(recordId);
+                  try {
+                    await p.onMove(gesture.record, local);
+                  } finally {
+                    savingMoveIds.current.delete(recordId);
+                  }
                 }
               } else await p.onCreate(g);
             }

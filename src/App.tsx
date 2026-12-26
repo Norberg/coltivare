@@ -9,7 +9,9 @@ import {
   FiArrowLeft,
   FiArrowRight,
   FiDownload,
+  FiSidebar,
   FiSun,
+  FiX,
 } from "react-icons/fi";
 import {
   active,
@@ -73,6 +75,7 @@ export function App({
     } else blocker.reset();
   }, [blocker]);
   const [tool, setTool] = useState<Tool>("select");
+  const [showLeftPanel, setShowLeftPanel] = useState(true);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -136,6 +139,7 @@ export function App({
     onError: (e) => {
       setStatus("Kunde inte spara");
       setError(e.message);
+      void cache.invalidateQueries({ queryKey: ["records"] });
     },
   });
   const save = async (changes: Change[], map = false) => {
@@ -214,6 +218,7 @@ export function App({
       setStatus(cloud ? "Sparat i molnet" : "Sparat lokalt");
     } catch (e) {
       setStatus("Kunde inte spara");
+      void cache.invalidateQueries({ queryKey: ["records"] });
       if (rethrow) throw e;
       setError((e as Error).message);
     }
@@ -403,6 +408,10 @@ export function App({
     () => gardenWarnings(records, garden?.id, date),
     [records, garden?.id, date],
   );
+  const hasInspector = Boolean(editor || placementDraft || chosen);
+  const storageHint = cloud
+    ? "Data sparas på ditt Supabase-konto"
+    : "Data sparas bara i den här webbläsaren";
   if (query.isPending)
     return <main className="loading">Öppnar din arbetsyta…</main>;
   if (query.error)
@@ -419,46 +428,26 @@ export function App({
   return (
     <>
       <header className="topbar">
-        <NavLink className="brand" to="/">
-          <span className="brand-icon">
-            <FiSun />
-          </span>
-          odlingskartan<span className="tag">DIN TRÄDGÅRD, ÖVER TID</span>
-        </NavLink>
-        <nav>
-          <NavLink to="/">
-            <FiMap /> Kartan
+        <div className="topbar-left">
+          <NavLink className="brand" to="/">
+            <span className="brand-icon">
+              <FiSun />
+            </span>
+            odlingskartan
           </NavLink>
-          <NavLink to="/journal">
-            <FiBookOpen /> Journal
-          </NavLink>
-          <NavLink to="/installningar">
-            <FiSettings /> Lagring
-          </NavLink>
-        </nav>
-        <span className="save-status" role="status">
-          {status || (cloud ? "Molnarbetsyta" : "Lokal arbetsyta")}
-        </span>
-      </header>
-      <div className="privacy">
-        {cloud
-          ? "Data sparas på ditt Supabase-konto"
-          : "Data sparas bara i den här webbläsaren"}{" "}
-        <button onClick={() => void download(true)}>
-          <FiDownload /> Säkerhetskopiera allt
-        </button>
-      </div>
-      {error && (
-        <div role="alert" className="alert alert-danger global-error">
-          {error}
-          <button onClick={() => setError("")} aria-label="Stäng felmeddelande">
-            ×
-          </button>
+          <nav>
+            <NavLink to="/">
+              <FiMap /> Kartan
+            </NavLink>
+            <NavLink to="/journal">
+              <FiBookOpen /> Journal
+            </NavLink>
+            <NavLink to="/installningar">
+              <FiSettings /> Lagring
+            </NavLink>
+          </nav>
         </div>
-      )}
-      <div className="garden-bar">
-        <div>
-          <span className="eyebrow">MIN ODLINGSPLATS</span>
+        <div className="garden-bar">
           <select
             aria-label="Välj trädgård"
             value={garden?.id || ""}
@@ -496,8 +485,6 @@ export function App({
                 </option>
               ))}
           </select>
-        </div>
-        <div className="actions">
           <button onClick={() => create("garden")}>
             <FiPlus /> Ny trädgård
           </button>
@@ -505,15 +492,39 @@ export function App({
             <button onClick={() => edit(garden)}>Trädgårdens egenskaper</button>
           )}
         </div>
-      </div>
+        <div className="topbar-right">
+          <span className="save-status" role="status" title={storageHint}>
+            {status || (cloud ? "Molnarbetsyta" : "Lokal arbetsyta")}
+          </span>
+          <button
+            className="backup-btn"
+            title={storageHint}
+            onClick={() => void download(true)}
+          >
+            <FiDownload /> Säkerhetskopiera allt
+          </button>
+        </div>
+      </header>
+      {error && (
+        <div role="alert" className="alert alert-danger global-error">
+          {error}
+          <button onClick={() => setError("")} aria-label="Stäng felmeddelande">
+            ×
+          </button>
+        </div>
+      )}
       <Routes>
         <Route
           path="/"
           element={
-            <div className="workspace">
-              <aside className="left-panel">
-                <h2>Rita & odla</h2>
-                <p className="hint">Ge dina odlingar en plats.</p>
+            <div
+              className={`workspace${showLeftPanel ? "" : " workspace--no-left"}${hasInspector ? "" : " workspace--no-right"}`}
+            >
+              {showLeftPanel && (
+                <aside className="left-panel">
+                  <div className="panel-header">
+                    <h2>Rita & odla</h2>
+                  </div>
                 <div className="tools">
                   {(
                     [
@@ -814,15 +825,29 @@ export function App({
                     ))}
                 </div>
               </aside>
+              )}
               <main className="map-area">
                 <div className="map-heading">
-                  <div>
+                  <div className="map-heading-title">
+                    <button
+                      className={`panel-toggle${showLeftPanel ? " active" : ""}`}
+                      aria-pressed={showLeftPanel}
+                      aria-label={
+                        showLeftPanel
+                          ? "Dölj verktygspanel"
+                          : "Visa verktygspanel"
+                      }
+                      onClick={() => setShowLeftPanel((v) => !v)}
+                    >
+                      <FiSidebar /> Verktyg
+                    </button>
                     <h1>{garden?.name || "Här börjar din trädgård"}</h1>
-                    <p>
-                      {garden
-                        ? `${formatMeters(garden.width!)} × ${formatMeters(garden.height!)} meter · faktisk odlingshistorik`
-                        : "Skapa en trädgård och rita din första odlingsyta."}
-                    </p>
+                    {garden && (
+                      <span className="garden-dimensions">
+                        {formatMeters(garden.width!)} ×{" "}
+                        {formatMeters(garden.height!)} m
+                      </span>
+                    )}
                   </div>
                   <div className="actions">
                     <button
@@ -908,42 +933,12 @@ export function App({
                   </div>
                 )}
                 <div className="timeline">
-                  <div>
-                    <span className="eyebrow">VISA TRÄDGÅRDEN DEN</span>
-                    <input
-                      aria-label="Kartdatum"
-                      type="date"
-                      value={date}
-                      onChange={(e) =>
-                        e.target.value && setDate(e.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="date-buttons">
-                    {[-12, -1].map((n) => (
-                      <button
-                        key={n}
-                        onClick={() => setDate(shiftDate(date, n))}
-                      >
-                        {n === -12 ? "− år" : "− månad"}
-                      </button>
-                    ))}
-                    <button onClick={() => setDate(addDays(date, -1))}>
-                      − dag
-                    </button>
-                    <button onClick={() => setDate(today())}>Idag</button>
-                    <button onClick={() => setDate(addDays(date, 1))}>
-                      + dag
-                    </button>
-                    {[1, 12].map((n) => (
-                      <button
-                        key={n}
-                        onClick={() => setDate(shiftDate(date, n))}
-                      >
-                        {n === 12 ? "+ år" : "+ månad"}
-                      </button>
-                    ))}
-                  </div>
+                  <input
+                    aria-label="Kartdatum"
+                    type="date"
+                    value={date}
+                    onChange={(e) => e.target.value && setDate(e.target.value)}
+                  />
                   <input
                     aria-label="Tidsreglage"
                     type="range"
@@ -972,6 +967,31 @@ export function App({
                       )
                     }
                   />
+                  <div className="date-buttons">
+                    {[-12, -1].map((n) => (
+                      <button
+                        key={n}
+                        onClick={() => setDate(shiftDate(date, n))}
+                      >
+                        {n === -12 ? "− år" : "− månad"}
+                      </button>
+                    ))}
+                    <button onClick={() => setDate(addDays(date, -1))}>
+                      − dag
+                    </button>
+                    <button onClick={() => setDate(today())}>Idag</button>
+                    <button onClick={() => setDate(addDays(date, 1))}>
+                      + dag
+                    </button>
+                    {[1, 12].map((n) => (
+                      <button
+                        key={n}
+                        onClick={() => setDate(shiftDate(date, n))}
+                      >
+                        {n === 12 ? "+ år" : "+ månad"}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 {warnings.length > 0 && (
                   <details className="warnings">
@@ -982,8 +1002,9 @@ export function App({
                   </details>
                 )}
               </main>
-              <aside className="right-panel">
-                {editor ? (
+              {hasInspector && (
+                <aside className="right-panel">
+                  {editor ? (
                   <RecordForm
                     key={editor.id}
                     record={editor}
@@ -1071,7 +1092,16 @@ export function App({
                   </>
                 ) : chosen ? (
                   <>
-                    <span className="eyebrow">VALT OBJEKT</span>
+                    <div className="panel-header">
+                      <span className="eyebrow">VALT OBJEKT</span>
+                      <button
+                        className="icon-btn"
+                        aria-label="Stäng detaljpanel"
+                        onClick={() => setSelected(undefined)}
+                      >
+                        <FiX />
+                      </button>
+                    </div>
                     <h2>{chosen.name}</h2>
                     {chosen.kind === "plant" && (
                       <p className="hint">
@@ -1237,23 +1267,9 @@ export function App({
                         </button>
                       ))}
                   </>
-                ) : (
-                  <div className="inspector-empty">
-                    <FiSun size={36} />
-                    <h3>Allt har sin plats</h3>
-                    <p>
-                      Välj en yta eller plantering i kartan för att se dess
-                      mått, datum och berättelse.
-                    </p>
-                    <hr />
-                    <p className="hint">
-                      En växtpost är en sort. En plantering är din
-                      odlingsomgång. Placeringen visar var den finns under en
-                      viss period.
-                    </p>
-                  </div>
-                )}
-              </aside>
+                ) : null}
+                </aside>
+              )}
             </div>
           }
         />
