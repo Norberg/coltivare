@@ -56,6 +56,7 @@ test("local mode never starts Supabase; switching accounts/modes keeps their dat
   let listener: (_event: string, session: Session | null) => void = () => {};
   const session = {
     user: { id: "cloud-user", email: "odlare@example.com" },
+    access_token: "private-test-token",
   } as Session;
   const connection = {
     auth: {
@@ -69,6 +70,13 @@ test("local mode never starts Supabase; switching accounts/modes keeps their dat
         error: null,
       })),
       signInWithOtp: jest.fn(async () => ({ error: null })),
+      oauth: {
+        listGrants: jest.fn(async () => ({
+          data: [{ client: { id: "pi-id", name: "Pi" } }],
+          error: null,
+        })),
+        revokeGrant: jest.fn(async () => ({ error: null })),
+      },
       signOut: jest.fn(async () => {
         listener("SIGNED_OUT", null);
         return { error: null };
@@ -116,6 +124,17 @@ test("local mode never starts Supabase; switching accounts/modes keeps their dat
     await screen.findByRole("option", { name: "Lokala trädgården" }),
   ).toBeVisible();
   expect(createClient).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole("heading", { name: "Anslut en MCP-klient" }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Kopiera åtkomsttoken" }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText("Kommandon för Pi"));
+  expect(screen.getByText(/pi mcp login odlingskartan/)).toBeVisible();
+  expect(
+    screen.getByText(`${config.url}/functions/v1/mcp`, { exact: true }),
+  ).toBeVisible();
   fireEvent.click(
     await screen.findByRole("button", { name: "Använd Supabase" }),
   );
@@ -141,6 +160,17 @@ test("local mode never starts Supabase; switching accounts/modes keeps their dat
   });
   expect(connection.rpc).not.toHaveBeenCalled();
   await act(async () => listener("SIGNED_IN", session));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Visa anslutna klienter" }),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Återkalla åtkomst för Pi" }),
+  );
+  expect(
+    await screen.findByText("Klientens åtkomst har återkallats."),
+  ).toBeVisible();
+  expect(connection.auth.oauth.revokeGrant).toHaveBeenCalledWith({ clientId: "pi-id" });
+  expect(view.container).not.toHaveTextContent(session.access_token);
   expect(
     await screen.findByRole("option", { name: "Molnträdgården" }),
   ).toBeVisible();

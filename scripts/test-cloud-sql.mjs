@@ -41,7 +41,11 @@ try {
     "tests/sql/legacy-conflict.sql",
     "supabase/migrations/202610110001_conflict_http_409.sql",
     "supabase/migrations/202610110001_conflict_http_409.sql", // Upgrade is idempotent.
+    "supabase/migrations/202610120001_mcp_read_workspace.sql",
+    "tests/sql/mcp-security.sql",
     "tests/sql/cloud-security.sql",
+    "supabase/migrations/202610130001_mcp_oauth.sql",
+    "tests/sql/mcp-oauth.sql",
   ]) {
     console.log(
       docker(

@@ -5,6 +5,10 @@ test.each([
   ["http://localhost:5174/?debug=1#/installningar", "http://localhost:5174"],
   ["http://192.168.1.244:5173/", "http://192.168.1.244:5173"],
   [
+    "https://norberg.github.io/coltivare/?authorization_id=request-1&debug=1",
+    "https://norberg.github.io/coltivare/?authorization_id=request-1",
+  ],
+  [
     "https://norberg.github.io/coltivare/#/installningar",
     "https://norberg.github.io/coltivare/",
   ],

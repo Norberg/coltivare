@@ -39,10 +39,12 @@ export function App({
   repository,
   storageMode = "local",
   storageControls,
+  storageGuide,
 }: {
   repository: Repository;
   storageMode?: "local" | "cloud";
   storageControls?: ReactNode;
+  storageGuide?: ReactNode;
 }) {
   const cloud = storageMode === "cloud";
   const cache = useQueryClient();
@@ -1297,6 +1299,7 @@ export function App({
               garden={!!garden}
               cloud={cloud}
               controls={storageControls}
+              guide={storageGuide}
             />
           }
         />
@@ -1444,12 +1447,14 @@ function Storage({
   garden,
   cloud,
   controls,
+  guide,
 }: {
   onExport: (all: boolean) => Promise<void>;
   onImport: (value: unknown, replaceWorkspace?: boolean) => Promise<void>;
   garden: boolean;
   cloud: boolean;
   controls?: ReactNode;
+  guide?: ReactNode;
 }) {
   const [result, setResult] = useState(
       "Beständig lagring har inte kontrollerats.",
@@ -1551,6 +1556,7 @@ function Storage({
         </label>
         {error && <p role="alert">{error}</p>}
       </section>
+      {guide}
       {!cloud && (
         <section>
           <h2>Skydd för lokal data</h2>

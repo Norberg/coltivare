@@ -1,7 +1,10 @@
 /** Match origin-only allow-list entries locally, while retaining the Pages project path. */
 export function authRedirectUrl(address: string) {
   const url = new URL(address);
-  return url.origin + (url.pathname === "/" ? "" : url.pathname);
+  const base = url.origin + (url.pathname === "/" ? "" : url.pathname);
+  const authorizationId = url.searchParams.get("authorization_id");
+  if (!authorizationId) return base;
+  return `${base}?${new URLSearchParams({ authorization_id: authorizationId })}`;
 }
 
 /** Auth fragments share the hash with the app router, so detect them before loading local data. */

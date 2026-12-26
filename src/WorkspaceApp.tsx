@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { App } from "./App";
+import { McpConnectionGuide } from "./McpConnectionGuide";
+import { McpConsent } from "./McpConsent";
 import type { Repository } from "./repository";
 import { SupabaseRepository, supabaseGateway } from "./supabaseRepository";
 import { acquireSupabaseClient } from "./supabaseClient";
@@ -25,8 +27,14 @@ export function WorkspaceApp({
   config: { url: string; anonKey: string };
 }) {
   const navigate = useNavigate();
+  const authorizationId = new URLSearchParams(window.location.search).get(
+    "authorization_id",
+  );
   const [cloud, setCloud] = useState(
-    () => rememberedMode() || isAuthReturn(window.location.href),
+    () =>
+      Boolean(authorizationId) ||
+      rememberedMode() ||
+      isAuthReturn(window.location.href),
   );
   const [client, setClient] = useState<SupabaseClient>();
   const [session, setSession] = useState<Session | null>(null);
@@ -67,7 +75,7 @@ export function WorkspaceApp({
         if (!active) return;
         if (callback) {
           clearAuthReturn();
-          navigate("/installningar", { replace: true });
+          if (!authorizationId) navigate("/installningar", { replace: true });
         }
         if (initializationError || (callback && !data.session))
           setError(
@@ -87,7 +95,7 @@ export function WorkspaceApp({
       active = false;
       cleanup?.();
     };
-  }, [cloud, config.url, config.anonKey, navigate]);
+  }, [cloud, config.url, config.anonKey, navigate, authorizationId]);
 
   const userId = session?.user.id;
   const repository = useMemo(
@@ -129,6 +137,12 @@ export function WorkspaceApp({
     } catch {
       /* This session still works without remembered mode. */
     }
+    if (authorizationId && !next) {
+      window.location.replace(
+        authRedirectUrl(window.location.href).split("?")[0],
+      );
+      return;
+    }
     setSession(null);
     setClient(undefined);
     setError("");
@@ -167,7 +181,7 @@ export function WorkspaceApp({
 
   return (
     <>
-      {cloud && (!ready || !client || !session) && controls}
+      {cloud && (authorizationId || !ready || !client || !session) && controls}
       {cloud && (!ready || !client) ? (
         <main className="page">
           <p>
@@ -178,6 +192,12 @@ export function WorkspaceApp({
         </main>
       ) : cloud && !session && client ? (
         <CloudLogin client={client} onSent={() => setError("")} />
+      ) : authorizationId && client && session ? (
+        <McpConsent
+          key={`${session.user.id}:${authorizationId}`}
+          client={client}
+          authorizationId={authorizationId}
+        />
       ) : (
         <QueryClientProvider client={cache}>
           <App
@@ -185,6 +205,12 @@ export function WorkspaceApp({
             repository={repository}
             storageMode={cloud ? "cloud" : "local"}
             storageControls={controls}
+            storageGuide={
+              <McpConnectionGuide
+                supabaseUrl={config.url}
+                client={cloud && session ? client : undefined}
+              />
+            }
           />
         </QueryClientProvider>
       )}

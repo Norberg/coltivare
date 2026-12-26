@@ -669,6 +669,23 @@ small {
 .storage-page p {
   color: #687860;
 }
+.mcp-connection-guide summary {
+  cursor: pointer;
+  padding-block: 8px;
+  font-weight: 600;
+}
+.mcp-connection-guide h3 {
+  margin-top: 20px;
+}
+.mcp-connection-guide code {
+  overflow-wrap: anywhere;
+}
+.mcp-connection-guide pre {
+  padding: 12px;
+  background: #f2f5ef;
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
 .global-error {
   margin: 0;
   border-radius: 0;
