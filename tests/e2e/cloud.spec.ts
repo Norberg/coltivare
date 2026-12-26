@@ -91,15 +91,19 @@ test("production app opts into cloud, consumes an email link, reloads cloud data
     .getByRole("button", { name: "Skicka inloggningslänk", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(user.email);
-  expect(sentEmail).toMatchObject({ email: user.email, create_user: true });
+  expect(sentEmail).toMatchObject({
+    email: user.email,
+    create_user: true,
+    code_challenge_method: "s256",
+  });
+  expect(typeof sentEmail.code_challenge).toBe("string");
+  expect(sentEmail.code_challenge.length).toBeGreaterThan(0);
   expect(redirectTo).toBe("http://127.0.0.1:4173");
   expect(requests.some((url) => url.includes("/rest/v1/"))).toBe(false);
   // A link must also open cloud mode in a browser that has not remembered that choice.
   await page.evaluate(() => localStorage.removeItem("coltivare-storage-mode"));
   await page.goto("about:blank");
-  await page.goto(
-    `/#access_token=${token}&refresh_token=mock-refresh-token&expires_in=3600&token_type=bearer&type=magiclink`,
-  );
+  await page.goto("/?code=mock-pkce-code");
   await expect(page.getByRole("button", { name: "Logga ut" })).toBeVisible();
   await expect(page).toHaveURL("http://127.0.0.1:4173/#/installningar");
   await page.getByRole("link", { name: "Kartan", exact: true }).click();

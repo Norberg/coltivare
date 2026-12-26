@@ -25,9 +25,7 @@ export async function acquireSupabaseClient(config: Config) {
       async ({ createClient }) => {
         const connection = createClient(config.url, config.anonKey, {
           auth: {
-            flowType: new URL(window.location.href).searchParams.has("code")
-              ? "pkce"
-              : "implicit",
+            flowType: "pkce",
             storageKey: "coltivare-supabase-auth",
             detectSessionInUrl: true,
           },

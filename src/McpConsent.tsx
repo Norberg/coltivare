@@ -4,6 +4,14 @@ import type {
   SupabaseClient,
 } from "@supabase/supabase-js";
 
+function isEmbeddedInFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 function returnToClient(address: string) {
   const url = new URL(address);
   const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
@@ -24,6 +32,7 @@ export function McpConsent({
   client: SupabaseClient;
   authorizationId: string;
 }) {
+  const embedded = isEmbeddedInFrame();
   const pending = useRef<
     ReturnType<typeof client.auth.oauth.getAuthorizationDetails> | undefined
   >(undefined);
@@ -33,6 +42,7 @@ export function McpConsent({
   const [allowWrite, setAllowWrite] = useState(false);
 
   useEffect(() => {
+    if (embedded) return;
     let active = true;
     pending.current ??=
       client.auth.oauth.getAuthorizationDetails(authorizationId);
@@ -50,9 +60,10 @@ export function McpConsent({
     return () => {
       active = false;
     };
-  }, [client, authorizationId]);
+  }, [client, authorizationId, embedded]);
 
   async function decide(allow: boolean) {
+    if (embedded) return;
     setBusy(true);
     setError("");
     try {
@@ -76,6 +87,18 @@ export function McpConsent({
       );
       setBusy(false);
     }
+  }
+
+  if (embedded) {
+    return (
+      <main className="page cloud-login">
+        <h1>Godkänn MCP-anslutning</h1>
+        <p role="alert">
+          Godkännande kan inte visas i en inbäddad ram. Öppna länken direkt i
+          ett eget webbläsarfönster.
+        </p>
+      </main>
+    );
   }
 
   return (

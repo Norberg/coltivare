@@ -29,6 +29,13 @@ test("concurrent mounts and a refreshed module reuse one client; refresh follows
     await settle();
     expect(first.client).toBe(second.client);
     expect(createClient).toHaveBeenCalledTimes(1);
+    expect(createClient).toHaveBeenCalledWith(
+      config.url,
+      config.anonKey,
+      expect.objectContaining({
+        auth: expect.objectContaining({ flowType: "pkce" }),
+      }),
+    );
     expect(connection.auth.startAutoRefresh).toHaveBeenCalledTimes(1);
     first.release();
     await settle();

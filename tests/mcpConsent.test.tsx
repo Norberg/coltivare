@@ -57,3 +57,27 @@ test.each([
     });
   },
 );
+
+test("refuses to load or approve consent when embedded in a frame", () => {
+  const oauth = {
+    getAuthorizationDetails: jest.fn(),
+    approveAuthorization: jest.fn(),
+    denyAuthorization: jest.fn(),
+  };
+  const rpc = jest.fn();
+  const client = { auth: { oauth }, rpc } as unknown as SupabaseClient;
+  const topSpy = jest
+    .spyOn(window, "top", "get")
+    .mockReturnValue({} as Window);
+  try {
+    render(<McpConsent client={client} authorizationId="request-1" />);
+    expect(screen.getByRole("alert")).toHaveTextContent("inbäddad ram");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(oauth.getAuthorizationDetails).not.toHaveBeenCalled();
+    expect(oauth.approveAuthorization).not.toHaveBeenCalled();
+    expect(oauth.denyAuthorization).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  } finally {
+    topSpy.mockRestore();
+  }
+});
