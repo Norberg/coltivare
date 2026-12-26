@@ -38,7 +38,8 @@ användarens odlingsdata; den kan inte anropa appens sparfunktion.
    via `?authorization_id=…` på samma adress, utan server-rewrites.
 2. För en ny databas: installera först [Supabase-schemat](supabase.md) och
    [`202610120001_mcp_read_workspace.sql`](../supabase/migrations/202610120001_mcp_read_workspace.sql).
-   Lägg sedan in [`202610130001_mcp_oauth.sql`](../supabase/migrations/202610130001_mcp_oauth.sql).
+   Lägg sedan in [`202610130001_mcp_oauth.sql`](../supabase/migrations/202610130001_mcp_oauth.sql)
+   och [`202610140001_mcp_reader_rls.sql`](../supabase/migrations/202610140001_mcp_reader_rls.sql).
    I projekt som kör den äldre MCP-funktionen slutar den gamla manuella
    tokenanslutningen fungera vid det här steget. Webbappens ordinarie
    sessioner behåller sina behörigheter.

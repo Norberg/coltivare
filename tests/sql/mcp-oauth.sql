@@ -15,8 +15,11 @@ begin
   end if;
 end $$;
 
+-- Match hosted Postgres, where a custom role may not get auth schema USAGE.
+reset role;
+revoke usage on schema auth from coltivare_mcp_reader;
 set local role coltivare_mcp_reader;
-set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-111111111111"}';
 do $$ begin
   if jsonb_array_length(public.coltivare_mcp_read_workspace()->'records') <> 1 then
     raise exception 'OAuth client cannot read its own workspace';
@@ -34,7 +37,7 @@ do $$ begin
     raise exception 'OAuth role can delete data';
   exception when insufficient_privilege then null; end;
 end $$;
-set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+set local request.jwt.claims = '{"sub":"22222222-2222-4222-8222-222222222222"}';
 do $$ begin
   if jsonb_array_length(public.coltivare_mcp_read_workspace()->'records') <> 0 then
     raise exception 'OAuth role sees another account workspace';

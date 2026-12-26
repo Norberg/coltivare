@@ -45,6 +45,7 @@ try {
     "tests/sql/mcp-security.sql",
     "tests/sql/cloud-security.sql",
     "supabase/migrations/202610130001_mcp_oauth.sql",
+    "supabase/migrations/202610140001_mcp_reader_rls.sql",
     "tests/sql/mcp-oauth.sql",
   ]) {
     console.log(
