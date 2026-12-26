@@ -17,8 +17,10 @@ import {
   makeRecord,
   numberValue,
   plantingPlants,
+  seedStatuses,
   today,
   type RecordData,
+  type SeedStatus,
   type Change,
 } from "./domain";
 export function Field({
@@ -186,6 +188,7 @@ export function RecordForm({
               {
                 garden: "trädgård",
                 plant: "växt",
+                seed: "frö",
                 object: "yta",
                 plantGrid: "växtrutnät",
                 event: "händelse",
@@ -199,7 +202,119 @@ export function RecordForm({
           {draft.defaultPlantKey ? "Standardväxt" : "Egen växt"}
         </p>
       )}
-      {field("Namn", "name")}
+      {field(draft.kind === "seed" ? "Växt / namn" : "Namn", "name")}
+      {draft.kind === "seed" && (
+        <>
+          <Field
+            label="Sort"
+            value={draft.variety}
+            onChange={(v) => edit({ variety: v || undefined })}
+          />
+          <div className="field-grid">
+            <label className="field">
+              Status
+              <select
+                aria-label="Status"
+                value={draft.seedStatus || "have"}
+                onChange={(e) =>
+                  edit({ seedStatus: e.target.value as SeedStatus })
+                }
+              >
+                {(Object.entries(seedStatuses) as [SeedStatus, string][]).map(
+                  ([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+            <label className="field">
+              Kopplad växt (valfri)
+              <select
+                aria-label="Kopplad växt"
+                value={draft.plantId || ""}
+                onChange={(e) => {
+                  const id = e.target.value || undefined;
+                  const plant = id
+                    ? records.find((r) => r.id === id)
+                    : undefined;
+                  edit({
+                    plantId: id,
+                    ...(!draft.name.trim() && plant
+                      ? { name: plant.name }
+                      : {}),
+                  });
+                }}
+              >
+                <option value="">Ingen kopplad växt</option>
+                <PlantSelectOptions records={records} />
+              </select>
+            </label>
+          </div>
+          <div className="field-grid">
+            <Field
+              label="Förodling"
+              value={draft.preSowTime}
+              onChange={(v) => edit({ preSowTime: v || undefined })}
+            />
+            <Field
+              label="Direktsådd"
+              value={draft.sowTime}
+              onChange={(v) => edit({ sowTime: v || undefined })}
+            />
+            <Field
+              label="Utplantering"
+              value={draft.transplantTime}
+              onChange={(v) => edit({ transplantTime: v || undefined })}
+            />
+            <Field
+              label="Skörd / blomning"
+              value={draft.harvestTime}
+              onChange={(v) => edit({ harvestTime: v || undefined })}
+            />
+          </div>
+          <div className="field-grid">
+            <Field
+              label="Leverantör"
+              value={draft.supplier}
+              onChange={(v) => edit({ supplier: v || undefined })}
+            />
+            <Field
+              label="Pris (valfri)"
+              value={draft.price}
+              onChange={(v) => edit({ price: v ? numberValue(v) : undefined })}
+            />
+          </div>
+          <div className="field-grid">
+            <Field
+              label="Mängd (valfri)"
+              value={draft.quantity}
+              onChange={(v) =>
+                edit({ quantity: v ? numberValue(v) : undefined })
+              }
+            />
+            <Field
+              label="Enhet"
+              value={draft.unit}
+              onChange={(v) => edit({ unit: v || undefined })}
+            />
+          </div>
+          <div className="field-grid">
+            <Field
+              label="Bäst före"
+              value={draft.bestBefore}
+              onChange={(v) => edit({ bestBefore: v || undefined })}
+            />
+            <Field
+              label="Länk"
+              type="url"
+              value={draft.link}
+              onChange={(v) => edit({ link: v.trim() || undefined })}
+            />
+          </div>
+        </>
+      )}
       {["object", "placement", "plant", "planting"].includes(draft.kind) && (
         <fieldset className="appearance-fields">
           <legend>Utseende på kartan</legend>

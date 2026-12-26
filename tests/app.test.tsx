@@ -182,3 +182,75 @@ test("planting with a start date requires choosing a journal event type and crea
   view.unmount();
   client.clear();
 });
+
+test("seeds page creates, filters and updates seed status", async () => {
+  const repo = new MemoryRepository(),
+    client = new QueryClient({
+      defaultOptions: {
+        queries: { networkMode: "always", retry: false },
+        mutations: { networkMode: "always", retry: false },
+      },
+    });
+  const router = createMemoryRouter(
+    [{ path: "*", element: <App repository={repo} /> }],
+    { initialEntries: ["/froer"] },
+  );
+  const view = render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Nytt frö" }));
+  fireEvent.change(screen.getByLabelText("Växt / namn"), {
+    target: { value: "Tomat" },
+  });
+  fireEvent.change(screen.getByLabelText("Sort"), {
+    target: { value: "Vilma" },
+  });
+  fireEvent.change(screen.getByLabelText("Status"), {
+    target: { value: "wish" },
+  });
+  fireEvent.change(screen.getByLabelText("Förodling"), {
+    target: { value: "mar–apr" },
+  });
+  fireEvent.change(screen.getByLabelText("Utplantering"), {
+    target: { value: "maj" },
+  });
+  fireEvent.change(screen.getByLabelText("Skörd / blomning"), {
+    target: { value: "jul–sep" },
+  });
+  fireEvent.change(screen.getByLabelText("Pris (valfri)"), {
+    target: { value: "39" },
+  });
+  fireEvent.change(screen.getByLabelText("Länk"), {
+    target: { value: "https://example.com/tomat-vilma" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Spara" }));
+
+  expect(await screen.findByRole("heading", { name: "Tomat", level: 2 })).toBeVisible();
+  expect(screen.getByText("Vilma")).toBeVisible();
+  expect(screen.getByText("39 kr")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Öppna länk" })).toHaveAttribute(
+    "href",
+    "https://example.com/tomat-vilma",
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Markera i lager" }));
+  await screen.findByRole("button", { name: "Markera slut" });
+  expect(
+    (await repo.list()).find((r) => r.kind === "seed"),
+  ).toMatchObject({
+    name: "Tomat",
+    variety: "Vilma",
+    seedStatus: "have",
+    preSowTime: "mar–apr",
+    transplantTime: "maj",
+    harvestTime: "jul–sep",
+    price: 39,
+    link: "https://example.com/tomat-vilma",
+  });
+
+  view.unmount();
+  client.clear();
+});

@@ -15,7 +15,7 @@ const tools = [
   {
     name: "lista_poster",
     description:
-      "List records in the signed-in user's cloud workspace, e.g. garden (gardens), planting (plantings) or event (journal). Follow nextOffset until it is null.",
+      "List records in the signed-in user's cloud workspace, e.g. garden (gardens), seed (fröer), planting (plantings) or event (journal). Follow nextOffset until it is null.",
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",

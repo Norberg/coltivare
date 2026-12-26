@@ -6,6 +6,7 @@ export const recordKinds: Kind[] = [
   "object",
   "plantGrid",
   "plant",
+  "seed",
   "planting",
   "placement",
   "event",

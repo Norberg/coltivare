@@ -9,6 +9,8 @@ import {
   FiArrowLeft,
   FiArrowRight,
   FiDownload,
+  FiExternalLink,
+  FiPackage,
   FiSidebar,
   FiSun,
   FiX,
@@ -26,6 +28,8 @@ import {
   type RecordData,
   numberValue,
   plantingPlants,
+  seedStatuses,
+  type SeedStatus,
 } from "./domain";
 import { gardenWarnings } from "./warnings";
 import type { Repository } from "./repository";
@@ -266,7 +270,9 @@ export function App({
     edit(
       makeRecord(kind, workspace.id, {
         gardenId:
-          kind === "garden" || kind === "plant" ? undefined : garden?.id,
+          kind === "garden" || kind === "plant" || kind === "seed"
+            ? undefined
+            : garden?.id,
         ...(kind === "garden"
           ? {
               name: "Min trädgård",
@@ -469,6 +475,9 @@ export function App({
             </NavLink>
             <NavLink to="/journal">
               <FiBookOpen /> Journal
+            </NavLink>
+            <NavLink to="/froer">
+              <FiPackage /> Fröer
             </NavLink>
             <NavLink to="/installningar">
               <FiSettings /> Lagring
@@ -1350,6 +1359,46 @@ export function App({
           }
         />
         <Route
+          path="/froer"
+          element={
+            <div className="page seeds-page">
+              <Seeds
+                records={records}
+                onEdit={edit}
+                onCreate={(seedStatus) => {
+                  if (!workspace) return;
+                  edit(makeRecord("seed", workspace.id, { seedStatus }));
+                }}
+                onStatusChange={(seed, nextStatus) =>
+                  void action(() =>
+                    save([
+                      {
+                        before: seed,
+                        after: { ...seed, seedStatus: nextStatus },
+                      },
+                    ]),
+                  )
+                }
+                editor={
+                  editor?.kind === "seed" && (
+                    <div className="journal-editor">
+                      <RecordForm
+                        key={editor.id}
+                        record={editor}
+                        records={records}
+                        save={save}
+                        onDelete={remove}
+                        cancel={() => setEditor(undefined)}
+                        onDirty={setDirty}
+                      />
+                    </div>
+                  )
+                }
+              />
+            </div>
+          }
+        />
+        <Route
           path="/installningar"
           element={
             <Storage
@@ -1601,6 +1650,236 @@ function Journal({
           </div>
         )}
       </section>
+    </>
+  );
+}
+function Seeds({
+  records,
+  onEdit,
+  onCreate,
+  onStatusChange,
+  editor,
+}: {
+  records: RecordData[];
+  onEdit: (r: RecordData) => void;
+  onCreate: (status: SeedStatus) => void;
+  onStatusChange: (seed: RecordData, nextStatus: SeedStatus) => void;
+  editor?: ReactNode;
+}) {
+  const [statusFilter, setStatusFilter] = useState<"" | SeedStatus>("");
+  const [query, setQuery] = useState("");
+  const allSeeds = records
+    .filter((r) => r.kind === "seed")
+    .sort(
+      (a, b) =>
+        a.name.localeCompare(b.name, "sv") ||
+        (a.variety || "").localeCompare(b.variety || "", "sv"),
+    );
+  const counts = {
+    have: allSeeds.filter((s) => s.seedStatus === "have").length,
+    wish: allSeeds.filter((s) => s.seedStatus === "wish").length,
+    empty: allSeeds.filter((s) => s.seedStatus === "empty").length,
+  };
+  const q = query.trim().toLocaleLowerCase();
+  const visible = allSeeds.filter(
+    (s) =>
+      (!statusFilter || s.seedStatus === statusFilter) &&
+      (!q ||
+        [
+          s.name,
+          s.variety,
+          s.preSowTime,
+          s.sowTime,
+          s.transplantTime,
+          s.harvestTime,
+          s.supplier,
+          s.bestBefore,
+          s.notes,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLocaleLowerCase()
+          .includes(q)),
+  );
+  const plantIconFor = (seed: RecordData) => {
+    const plant = seed.plantId
+      ? records.find((r) => r.id === seed.plantId)
+      : undefined;
+    if (!plant?.icon || plant.icon === "none") return null;
+    return (
+      <PlantIcon
+        icon={plant.icon}
+        variant={plant.iconVariant}
+        width={22}
+        height={22}
+      />
+    );
+  };
+  return (
+    <>
+      <div className="page-title">
+        <div>
+          <span className="eyebrow">FRÖSAMLING & ÖNSKELISTA</span>
+          <div className="journal-title-row">
+            <h1>Fröer</h1>
+            <span className="journal-count">
+              {counts.have} i lager · {counts.wish} önskade
+            </span>
+          </div>
+        </div>
+        <div className="actions">
+          <button
+            className="btn btn-primary"
+            onClick={() => onCreate(statusFilter === "wish" ? "wish" : "have")}
+          >
+            <FiPlus /> Nytt frö
+          </button>
+        </div>
+      </div>
+      {editor}
+      <div className="seeds-toolbar journal-card">
+        <div className="seeds-tabs" role="tablist" aria-label="Filtrera fröer">
+          {(
+            [
+              ["", `Alla (${allSeeds.length})`],
+              ["have", `I lager (${counts.have})`],
+              ["wish", `Önskelista (${counts.wish})`],
+              ["empty", `Slut (${counts.empty})`],
+            ] as ["" | SeedStatus, string][]
+          ).map(([value, label]) => (
+            <button
+              key={value || "all"}
+              role="tab"
+              aria-selected={statusFilter === value}
+              className={statusFilter === value ? "active" : ""}
+              onClick={() => setStatusFilter(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <input
+          className="form-control form-control-sm seeds-search"
+          aria-label="Sök fröer"
+          placeholder="Sök växt, sort, såtid, leverantör…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      {visible.length === 0 ? (
+        <div className="journal-card seeds-empty">
+          <p>
+            {allSeeds.length === 0
+              ? "Du har inte lagt till några fröer ännu. Lägg till fröer du har hemma eller sorter du vill skaffa."
+              : "Inga fröer matchar ditt filter."}
+          </p>
+        </div>
+      ) : (
+        <div className="seeds-grid">
+          {visible.map((seed) => {
+            const status = seed.seedStatus || "have";
+            return (
+              <article className="journal-card seed-card" key={seed.id}>
+                <div className="seed-card-head">
+                  <div className="seed-card-title">
+                    {plantIconFor(seed)}
+                    <div>
+                      <h2>{seed.name}</h2>
+                      {seed.variety && (
+                        <span className="seed-variety">{seed.variety}</span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="seed-badge" data-seed-status={status}>
+                    {seedStatuses[status]}
+                  </span>
+                </div>
+                <dl className="seed-meta">
+                  {seed.preSowTime && (
+                    <div>
+                      <dt>Förodling</dt>
+                      <dd>{seed.preSowTime}</dd>
+                    </div>
+                  )}
+                  {seed.sowTime && (
+                    <div>
+                      <dt>Direktsådd</dt>
+                      <dd>{seed.sowTime}</dd>
+                    </div>
+                  )}
+                  {seed.transplantTime && (
+                    <div>
+                      <dt>Utplantering</dt>
+                      <dd>{seed.transplantTime}</dd>
+                    </div>
+                  )}
+                  {seed.harvestTime && (
+                    <div>
+                      <dt>Skörd / blomning</dt>
+                      <dd>{seed.harvestTime}</dd>
+                    </div>
+                  )}
+                  {seed.supplier && (
+                    <div>
+                      <dt>Leverantör</dt>
+                      <dd>{seed.supplier}</dd>
+                    </div>
+                  )}
+                  {seed.price !== undefined && (
+                    <div>
+                      <dt>Pris</dt>
+                      <dd>{seed.price} kr</dd>
+                    </div>
+                  )}
+                  {seed.quantity !== undefined && (
+                    <div>
+                      <dt>Mängd</dt>
+                      <dd>
+                        {seed.quantity} {seed.unit || ""}
+                      </dd>
+                    </div>
+                  )}
+                  {seed.bestBefore && (
+                    <div>
+                      <dt>Bäst före</dt>
+                      <dd>{seed.bestBefore}</dd>
+                    </div>
+                  )}
+                </dl>
+                {seed.notes && <p className="seed-notes">{seed.notes}</p>}
+                <div className="seed-card-footer">
+                  {seed.link && (
+                    <a
+                      className="seed-link"
+                      href={seed.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Öppna länk <FiExternalLink />
+                    </a>
+                  )}
+                  <div className="seed-card-actions">
+                    {status === "wish" ? (
+                      <button onClick={() => onStatusChange(seed, "have")}>
+                        Markera i lager
+                      </button>
+                    ) : status === "have" ? (
+                      <button onClick={() => onStatusChange(seed, "empty")}>
+                        Markera slut
+                      </button>
+                    ) : (
+                      <button onClick={() => onStatusChange(seed, "wish")}>
+                        Önska igen
+                      </button>
+                    )}
+                    <button onClick={() => onEdit(seed)}>Redigera</button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

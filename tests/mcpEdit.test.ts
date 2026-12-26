@@ -337,3 +337,90 @@ test("deletes a map object using the app's linked placement rules", async () => 
     content(await call("lista_poster", { kind: "placement" })).records[0],
   ).not.toHaveProperty("objectId");
 });
+
+test("creates, lists and updates seeds via MCP and rejects unsafe seed links", async () => {
+  const { call } = setup();
+  const seedId = "77777777-7777-4777-8777-777777777777";
+  expect(
+    (
+      await call("redigera_poster", {
+        expectedVersion: 1,
+        operations: [
+          {
+            action: "create",
+            id: seedId,
+            kind: "seed",
+            fields: {
+              name: "Tomat",
+              variety: "Vilma",
+              seedStatus: "wish",
+              link: "javascript:alert(1)",
+            },
+          },
+        ],
+      })
+    ).isError,
+  ).toBe(true);
+
+  const created = content(
+    await call("redigera_poster", {
+      expectedVersion: 1,
+      operations: [
+        {
+          action: "create",
+          id: seedId,
+          kind: "seed",
+          fields: {
+            name: "Tomat",
+            variety: "Vilma",
+            seedStatus: "wish",
+            preSowTime: "mar–apr",
+            sowTime: "maj",
+            transplantTime: "maj–jun",
+            harvestTime: "jul–sep",
+            supplier: "Impecta",
+            price: 39,
+            link: "https://example.com/vilma",
+            quantity: 1,
+            unit: "påse",
+            bestBefore: "2028",
+          },
+        },
+      ],
+    }),
+  );
+  expect(created.version).toBe(2);
+  expect(created.createdIds).toEqual([seedId]);
+
+  const listed = content(await call("lista_poster", { kind: "seed" }));
+  expect(listed.records).toHaveLength(1);
+  expect(listed.records[0]).toMatchObject({
+    id: seedId,
+    name: "Tomat",
+    variety: "Vilma",
+    seedStatus: "wish",
+    preSowTime: "mar–apr",
+    sowTime: "maj",
+    transplantTime: "maj–jun",
+    harvestTime: "jul–sep",
+    price: 39,
+    link: "https://example.com/vilma",
+  });
+
+  const updated = content(
+    await call("redigera_poster", {
+      expectedVersion: 2,
+      operations: [
+        {
+          action: "update",
+          id: seedId,
+          fields: { seedStatus: "have", quantity: 2 },
+        },
+      ],
+    }),
+  );
+  expect(updated.version).toBe(3);
+  expect(
+    content(await call("lista_poster", { kind: "seed" })).records[0],
+  ).toMatchObject({ seedStatus: "have", quantity: 2 });
+});

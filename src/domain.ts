@@ -10,9 +10,16 @@ export type Kind =
   | "object"
   | "plantGrid"
   | "plant"
+  | "seed"
   | "planting"
   | "placement"
   | "event";
+export type SeedStatus = "have" | "wish" | "empty";
+export const seedStatuses: Record<SeedStatus, string> = {
+  have: "I lager",
+  wish: "Önskelista",
+  empty: "Slut",
+};
 export type Shape = "rectangle" | "ellipse" | "polygon";
 export interface Point {
   x: number;
@@ -67,6 +74,16 @@ export interface RecordData {
   eventType?: string;
   quantity?: number;
   unit?: string;
+  variety?: string;
+  seedStatus?: SeedStatus;
+  preSowTime?: string;
+  sowTime?: string;
+  transplantTime?: string;
+  harvestTime?: string;
+  supplier?: string;
+  price?: number;
+  link?: string;
+  bestBefore?: string;
   lastGardenId?: string;
   columns?: number;
   rows?: number;
@@ -136,6 +153,7 @@ export function makeRecord(
     revision: 0,
     name: "",
     notes: "",
+    ...(kind === "seed" ? { seedStatus: "have" as SeedStatus } : {}),
     ...values,
     createdAt: now,
     updatedAt: now,
@@ -345,6 +363,7 @@ export function validateRecords(records: RecordData[]) {
         "object",
         "plantGrid",
         "plant",
+        "seed",
         "planting",
         "placement",
         "event",
@@ -396,6 +415,16 @@ export function validateRecords(records: RecordData[]) {
       "eventType",
       "quantity",
       "unit",
+      "variety",
+      "seedStatus",
+      "preSowTime",
+      "sowTime",
+      "transplantTime",
+      "harvestTime",
+      "supplier",
+      "price",
+      "link",
+      "bestBefore",
       "lastGardenId",
       "columns",
       "rows",
@@ -433,9 +462,37 @@ export function validateRecords(records: RecordData[]) {
         fail("Det får bara finnas en standardväxt per ikon.");
       defaultKeys.add(r.defaultPlantKey);
     }
-    for (const key of ["unit", "category", "timezone", "lastGardenId"] as const)
+    for (const key of [
+      "unit",
+      "category",
+      "timezone",
+      "lastGardenId",
+      "variety",
+      "preSowTime",
+      "sowTime",
+      "transplantTime",
+      "harvestTime",
+      "supplier",
+      "link",
+      "bestBefore",
+    ] as const)
       if (r[key] !== undefined && typeof r[key] !== "string")
         fail("Ogiltigt textfält.");
+    if (
+      r.seedStatus !== undefined &&
+      (r.kind !== "seed" || !Object.hasOwn(seedStatuses, r.seedStatus))
+    )
+      fail("Ogiltig fröstatus.");
+    if (r.link) {
+      let url: URL;
+      try {
+        url = new URL(r.link);
+      } catch {
+        fail("Länken måste vara en giltig webbadress (http:// eller https://).");
+      }
+      if (url!.protocol !== "http:" && url!.protocol !== "https:")
+        fail("Länken måste börja med http:// eller https://.");
+    }
     for (const key of ["unknownStart", "locked", "showName"] as const)
       if (r[key] !== undefined && typeof r[key] !== "boolean")
         fail("Ogiltigt val.");
@@ -447,7 +504,9 @@ export function validateRecords(records: RecordData[]) {
     )
       fail("Ogiltig växtblandning.");
     if (
-      ["garden", "plant", "planting", "object", "plantGrid"].includes(r.kind) &&
+      ["garden", "plant", "seed", "planting", "object", "plantGrid"].includes(
+        r.kind,
+      ) &&
       !r.name.trim()
     )
       fail("Namn måste anges.");
@@ -536,6 +595,21 @@ export function validateRecords(records: RecordData[]) {
         fail("Planteringen tillhör en annan trädgård.");
       if (r.objectId && ref(r.objectId, "object").gardenId !== r.gardenId)
         fail("Ytan tillhör en annan trädgård.");
+    }
+    if (r.kind === "seed") {
+      if (!r.seedStatus || !Object.hasOwn(seedStatuses, r.seedStatus))
+        fail("Fröposten behöver en giltig status (have, wish eller empty).");
+      if (r.plantId) ref(r.plantId, "plant");
+      if (
+        r.quantity !== undefined &&
+        (!Number.isFinite(r.quantity) || r.quantity < 0)
+      )
+        fail("Mängden måste vara positiv.");
+      if (
+        r.price !== undefined &&
+        (!Number.isFinite(r.price) || r.price < 0)
+      )
+        fail("Priset måste vara positivt.");
     }
     if (r.kind === "event") {
       const target = r.targetId ? map.get(r.targetId) : undefined;

@@ -997,6 +997,146 @@ small {
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(36, 76, 58, 0.08);
 }
+.seeds-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.seeds-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.seeds-tabs button {
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.seeds-search {
+  max-width: 280px;
+  flex: 1 1 200px;
+}
+.seeds-empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: #6b7c67;
+}
+.seeds-empty p {
+  margin: 0;
+}
+.seeds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.seed-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.seed-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.seed-card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.seed-card-title h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #223b2c;
+}
+.seed-variety {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #556b53;
+}
+.seed-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.seed-badge[data-seed-status="have"] {
+  background: #e5f3e4;
+  color: #235334;
+}
+.seed-badge[data-seed-status="wish"] {
+  background: #fbf0db;
+  color: #7a4b10;
+}
+.seed-badge[data-seed-status="empty"] {
+  background: #eef1ec;
+  color: #647160;
+}
+.seed-meta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  font-size: 12.5px;
+}
+.seed-meta > div {
+  display: contents;
+}
+.seed-meta dt {
+  color: #758570;
+  font-weight: 500;
+}
+.seed-meta dd {
+  margin: 0;
+  color: #2d4233;
+}
+.seed-notes {
+  margin: 0;
+  font-size: 12.5px;
+  color: #556552;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.seed-card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #ecf0e8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seed-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2c6244;
+  text-decoration: none;
+}
+.seed-link:hover {
+  text-decoration: underline;
+}
+.seed-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.seed-card-actions button {
+  font-size: 11.5px;
+  padding: 4px 8px;
+}
 .storage-page {
   max-width: 820px;
 }
