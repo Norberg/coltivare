@@ -30,6 +30,8 @@ export const plantIcons = {
   grapeHyacinth: "Pärlhyacint",
   raspberry: "Hallonbuske",
   blueberry: "Blåbärsbuske",
+  garlic: "Vitlök",
+  strawberry: "Jordgubbar",
 } as const;
 export type PlantIconId = keyof typeof plantIcons;
 

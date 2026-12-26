@@ -682,6 +682,65 @@ const drawings: Record<PlantIconId, React.ReactNode> = {
       ))}
     </>
   ),
+  garlic: (
+    <>
+      <path
+        fill="#7ea361"
+        d="M32 23Q27 11 22 6M32 23Q32 10 34 4M32 23Q38 12 43 8"
+      />
+      <path
+        fill="#f6f1e7"
+        stroke="#8d7c8e"
+        d="M32 19C26 24 14 31 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 31 38 24 32 19Z"
+      />
+      <path
+        fill="#e7ddeb"
+        stroke="#8d7c8e"
+        d="M32 20C27 28 24 36 25 46C26 53 29 57 32 57C35 57 38 53 39 46C40 36 37 28 32 20Z"
+      />
+      <path
+        stroke="#b5a3b8"
+        d="M25 27C20 35 19 45 22 54M39 27C44 35 45 45 42 54"
+      />
+      <path stroke="#8d7c8e" d="M27 57L24 61M32 57L32 62M37 57L40 61" />
+    </>
+  ),
+  strawberry: (
+    <>
+      <path
+        fill="#d94448"
+        stroke="#8c262a"
+        d="M32 58C22 55 13 42 15 29C17 20 24 17 32 19C40 17 47 20 49 29C51 42 42 55 32 58Z"
+      />
+      <path
+        fill="#6ca153"
+        d="M32 19L19 14L24 22L14 23L26 26L32 30L38 26L50 23L40 22L45 14Z"
+      />
+      <path d="M32 18Q32 10 38 7" />
+      {[
+        [23, 30],
+        [32, 33],
+        [41, 30],
+        [21, 39],
+        [28, 41],
+        [36, 41],
+        [43, 39],
+        [26, 49],
+        [32, 51],
+        [38, 49],
+      ].map(([x, y], index) => (
+        <ellipse
+          key={index}
+          cx={x}
+          cy={y}
+          rx="1.2"
+          ry="1.8"
+          fill="#f4d87a"
+          stroke="none"
+        />
+      ))}
+    </>
+  ),
 };
 
 export function PlantIcon({
