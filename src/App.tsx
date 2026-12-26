@@ -1322,7 +1322,7 @@ export function App({
         <Route
           path="/journal"
           element={
-            <div className="page">
+            <div className="page journal-page">
               <Journal
                 records={records}
                 garden={garden}
@@ -1330,20 +1330,22 @@ export function App({
                 setDate={setDate}
                 onEdit={edit}
                 onCreate={() => create("event")}
+                editor={
+                  editor && (
+                    <div className="journal-editor">
+                      <RecordForm
+                        key={editor.id}
+                        record={editor}
+                        records={records}
+                        save={save}
+                        onDelete={remove}
+                        cancel={() => setEditor(undefined)}
+                        onDirty={setDirty}
+                      />
+                    </div>
+                  )
+                }
               />
-              {editor && (
-                <div className="journal-editor">
-                  <RecordForm
-                    key={editor.id}
-                    record={editor}
-                    records={records}
-                    save={save}
-                    onDelete={remove}
-                    cancel={() => setEditor(undefined)}
-                    onDirty={setDirty}
-                  />
-                </div>
-              )}
             </div>
           }
         />
@@ -1376,6 +1378,7 @@ function Journal({
   setDate,
   onEdit,
   onCreate,
+  editor,
 }: {
   records: RecordData[];
   garden?: RecordData;
@@ -1383,6 +1386,7 @@ function Journal({
   setDate: (s: string) => void;
   onEdit: (r: RecordData) => void;
   onCreate: () => void;
+  editor?: ReactNode;
 }) {
   const [type, setType] = useState(""),
     [plant, setPlant] = useState(""),
@@ -1410,23 +1414,52 @@ function Journal({
     .sort((a, b) => a.date!.localeCompare(b.date!));
   const month = date.slice(0, 7),
     first = month + "-01",
-    offset = (new Date(first + "T12:00:00Z").getUTCDay() + 6) % 7;
+    offset = (new Date(first + "T12:00:00Z").getUTCDay() + 6) % 7,
+    currentDay = today(),
+    monthLabel = new Intl.DateTimeFormat("sv-SE", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(first + "T12:00:00Z")),
+    hasFilters = Boolean(type || plant || area);
+  const targetIcon = (target?: RecordData) => {
+    const icon = target?.icon ?? target?.snapshot?.icon;
+    if (!icon || icon === "none") return null;
+    return (
+      <PlantIcon
+        icon={icon}
+        variant={
+          target?.icon !== undefined
+            ? target.iconVariant
+            : target?.snapshot?.iconVariant
+        }
+        width={18}
+        height={18}
+      />
+    );
+  };
   return (
     <>
       <div className="page-title">
         <div>
           <span className="eyebrow">DET SOM FAKTISKT HÄNDER</span>
-          <h1>Odlingsjournal</h1>
+          <div className="journal-title-row">
+            <h1>Odlingsjournal</h1>
+            <span className="journal-count">
+              {events.length} {events.length === 1 ? "händelse" : "händelser"}
+            </span>
+          </div>
         </div>
         <button
           className="btn btn-primary"
           disabled={!garden}
           onClick={onCreate}
         >
-          Ny journalhändelse
+          <FiPlus /> Ny journalhändelse
         </button>
       </div>
-      <div className="filters">
+      {editor}
+      <div className="filters journal-card">
         <label>
           Händelsetyp
           <select value={type} onChange={(e) => setType(e.target.value)}>
@@ -1462,44 +1495,112 @@ function Journal({
           value={month}
           onChange={(v) => v && setDate(v + "-01")}
         />
+        {hasFilters && (
+          <button
+            className="journal-clear-btn"
+            onClick={() => {
+              setType("");
+              setPlant("");
+              setArea("");
+            }}
+          >
+            Rensa filter
+          </button>
+        )}
       </div>
-      <div className="calendar">
-        {["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"].map((d) => (
-          <strong key={d}>{d}</strong>
-        ))}
-        {Array.from({ length: 42 }, (_, i) => {
-          const day = addDays(first, i - offset);
-          return (
-            <div key={day} className={day.startsWith(month) ? "" : "muted"}>
-              <span>{Number(day.slice(-2))}</span>
-              {events
-                .filter((r) => r.date === day)
-                .map((r) => (
-                  <button key={r.id} onClick={() => onEdit(r)}>
+      <section className="journal-card journal-calendar-card">
+        <div className="calendar-header">
+          <h2 className="calendar-month">{monthLabel}</h2>
+          <div className="actions">
+            <button
+              aria-label="Föregående månad"
+              onClick={() => setDate(shiftDate(first, -1))}
+            >
+              <FiArrowLeft /> Föregående
+            </button>
+            <button onClick={() => setDate(currentDay)}>Idag</button>
+            <button
+              aria-label="Nästa månad"
+              onClick={() => setDate(shiftDate(first, 1))}
+            >
+              Nästa <FiArrowRight />
+            </button>
+          </div>
+        </div>
+        <div className="calendar">
+          {["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"].map((d) => (
+            <strong key={d}>{d}</strong>
+          ))}
+          {Array.from({ length: 42 }, (_, i) => {
+            const day = addDays(first, i - offset);
+            const dayEvents = events.filter((r) => r.date === day);
+            return (
+              <div
+                key={day}
+                className={`${day.startsWith(month) ? "" : "muted"}${day === currentDay ? " calendar-today" : ""}`}
+              >
+                <span className="calendar-day-num">{Number(day.slice(-2))}</span>
+                {dayEvents.map((r) => (
+                  <button
+                    key={r.id}
+                    className="calendar-event"
+                    data-event-type={r.eventType}
+                    onClick={() => onEdit(r)}
+                  >
                     {r.eventType} ·{" "}
                     {records.find((p) => p.id === r.targetId)?.name}
                   </button>
                 ))}
-            </div>
-          );
-        })}
-      </div>
-      <h2>Kronologisk lista</h2>
-      {events.length === 0 ? (
-        <p>Inga registrerade händelser ännu.</p>
-      ) : (
-        events.map((r) => (
-          <button className="journal-row" key={r.id} onClick={() => onEdit(r)}>
-            <time>{r.date}</time>
-            <strong>{r.eventType}</strong>
-            <span>{records.find((p) => p.id === r.targetId)?.name}</span>
-            <span>
-              {r.notes}{" "}
-              {r.quantity !== undefined ? `${r.quantity} ${r.unit || ""}` : ""}
-            </span>
-          </button>
-        ))
-      )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <section className="journal-card journal-list-card">
+        <div className="journal-list-header">
+          <h2>Kronologisk lista</h2>
+        </div>
+        {events.length === 0 ? (
+          <p className="journal-empty">
+            {hasFilters
+              ? "Inga journalhändelser matchar dina valda filter."
+              : "Inga registrerade händelser ännu."}
+          </p>
+        ) : (
+          <div className="journal-list">
+            {events.map((r) => {
+              const target = records.find((p) => p.id === r.targetId);
+              return (
+                <button
+                  className="journal-row"
+                  key={r.id}
+                  onClick={() => onEdit(r)}
+                >
+                  <time>{r.date}</time>
+                  <span
+                    className="event-badge"
+                    data-event-type={r.eventType}
+                  >
+                    {r.eventType}
+                  </span>
+                  <span className="journal-target">
+                    {targetIcon(target)}
+                    <strong>{target?.name}</strong>
+                  </span>
+                  <span className="journal-notes">
+                    {r.notes}
+                    {r.quantity !== undefined && (
+                      <span className="journal-qty">
+                        {r.quantity} {r.unit || ""}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </>
   );
 }

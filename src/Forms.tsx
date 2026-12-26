@@ -20,7 +20,6 @@ import {
   today,
   type RecordData,
   type Change,
-  type Geometry,
 } from "./domain";
 export function Field({
   label,
@@ -88,17 +87,6 @@ export function RecordForm({
   const [move, setMove] = useState(false);
   const [moveDate, setMoveDate] = useState(today());
   const [error, setError] = useState("");
-  const [alsoPlace, setAlsoPlace] = useState(false);
-  const [placementStart, setPlacementStart] = useState("");
-  const [placementObject, setPlacementObject] = useState("");
-  const [placementGeometry, setPlacementGeometry] = useState<Geometry>({
-    x: 0,
-    y: 0,
-    width: 1,
-    height: 1,
-    rotation: 0,
-    shape: "rectangle",
-  });
   const edit = (values: Partial<RecordData>) => {
     // Preserve older saved polygons when changing dimensions; new shapes are rectangles/ellipses.
     if (
@@ -171,34 +159,9 @@ export function RecordForm({
         changes = [
           { before: record.revision ? record : undefined, after: draft },
         ];
-      if (
-        alsoPlace &&
-        draft.kind === "event" &&
-        draft.eventType === "Utplantering"
-      ) {
-        const target = records.find((r) => r.id === draft.targetId);
-        if (target?.kind !== "planting")
-          throw Error(
-            "Välj en plantering för att samtidigt skapa en kartplacering.",
-          );
-        changes.push({
-          after: makeRecord("placement", draft.workspaceId, {
-            gardenId: draft.gardenId,
-            plantingId: target.id,
-            name: target.name,
-            layer: "actual",
-            geometry: placementGeometry,
-            startDate: placementStart || draft.date,
-            objectId: placementObject || undefined,
-          }),
-        });
-      }
       await save(
         changes,
-        alsoPlace ||
-          ["object", "plantGrid", "placement", "planting"].includes(
-            record.kind,
-          ),
+        ["object", "plantGrid", "placement", "planting"].includes(record.kind),
       );
       onDirty(false);
       cancel();
@@ -713,76 +676,6 @@ export function RecordForm({
                 onChange={(v) => edit({ unit: v })}
               />
             </>
-          )}
-          {draft.eventType === "Utplantering" && (
-            <fieldset>
-              <legend>Kartplacering</legend>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={alsoPlace}
-                  onChange={(e) => setAlsoPlace(e.target.checked)}
-                />{" "}
-                Skapa samtidigt en faktisk placering
-              </label>
-              {alsoPlace && (
-                <>
-                  <Field
-                    label="Placeringen börjar"
-                    type="date"
-                    value={placementStart || draft.date}
-                    onChange={setPlacementStart}
-                  />
-                  <label className="field">
-                    Placeringens yta
-                    <select
-                      value={placementObject}
-                      aria-label="Placeringens yta"
-                      onChange={(e) => setPlacementObject(e.target.value)}
-                    >
-                      <option value="">Fritt i trädgården</option>
-                      {records
-                        .filter(
-                          (r) =>
-                            r.kind === "object" &&
-                            r.gardenId === draft.gardenId,
-                        )
-                        .map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.name}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <p className="hint">
-                    Ange platsen i meter. Vid bindning är koordinaterna relativa
-                    till ytan. Händelsen och placeringen sparas tillsammans när
-                    du väljer Spara.
-                  </p>
-                  {(["x", "y", "width", "height"] as const).map((key, i) => (
-                    <Field
-                      key={key}
-                      label={
-                        [
-                          "Placering X (m)",
-                          "Placering Y (m)",
-                          "Placering bredd (m)",
-                          "Placering höjd (m)",
-                        ][i]
-                      }
-                      value={placementGeometry[key]}
-                      meters
-                      onChange={(v) =>
-                        setPlacementGeometry({
-                          ...placementGeometry,
-                          [key]: numberValue(v),
-                        })
-                      }
-                    />
-                  ))}
-                </>
-              )}
-            </fieldset>
           )}
         </>
       )}
