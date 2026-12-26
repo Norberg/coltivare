@@ -77,7 +77,8 @@ Skrivsamtycket rensas om kontot eller OAuth-klienten tas bort.
    [`202610120001_mcp_read_workspace.sql`](../supabase/migrations/202610120001_mcp_read_workspace.sql).
    Lägg sedan in [`202610130001_mcp_oauth.sql`](../supabase/migrations/202610130001_mcp_oauth.sql)
    och [`202610140001_mcp_reader_rls.sql`](../supabase/migrations/202610140001_mcp_reader_rls.sql).
-   För skrivstöd krävs även [`202610150001_mcp_edit.sql`](../supabase/migrations/202610150001_mcp_edit.sql).
+   För skrivstöd krävs även [`202610150001_mcp_edit.sql`](../supabase/migrations/202610150001_mcp_edit.sql)
+   och [`202610160001_mcp_approval_receipt.sql`](../supabase/migrations/202610160001_mcp_approval_receipt.sql).
    På ett befintligt projekt: kör skrivmigrationen och driftsätt Edge Function
    innan den uppdaterade samtyckessidan publiceras. Läsning fungerar under
    övergången.

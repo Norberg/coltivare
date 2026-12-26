@@ -48,6 +48,7 @@ try {
     "supabase/migrations/202610140001_mcp_reader_rls.sql",
     "tests/sql/mcp-oauth.sql",
     "supabase/migrations/202610150001_mcp_edit.sql",
+    "supabase/migrations/202610160001_mcp_approval_receipt.sql",
     "tests/sql/mcp-edit.sql",
   ]) {
     console.log(

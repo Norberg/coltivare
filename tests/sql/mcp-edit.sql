@@ -14,6 +14,8 @@ set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 select public.coltivare_mcp_choose_access('pending-request', true);
 reset role;
 update auth.oauth_authorizations set status = 'approved', approved_at = clock_timestamp();
+-- Hosted GoTrue deletes the request when it exchanges the code for tokens.
+delete from auth.oauth_authorizations where authorization_id = 'pending-request';
 insert into auth.oauth_consents values ('11111111-1111-4111-8111-111111111111', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', clock_timestamp(), null);
 insert into auth.sessions values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', '11111111-1111-4111-8111-111111111111', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', clock_timestamp(), null);
 set local role coltivare_mcp_reader;
