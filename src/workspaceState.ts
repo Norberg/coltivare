@@ -1,5 +1,5 @@
 import { isSeedOnlyWorkspace, seedDefaultPlants } from "./defaultPlants.ts";
-import type { Repository } from "./repository.ts";
+import type { Repository } from "./repositoryContract.ts";
 import {
   DomainError,
   makeRecord,

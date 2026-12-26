@@ -256,7 +256,7 @@ export function containsPoint(p: Point, polygon: Point[]) {
     polygon.some((a, i) => onSegment(p, a, polygon[(i + 1) % polygon.length]))
   );
 }
-export { overlaps } from "./geometry";
+export { overlaps } from "./geometry.ts";
 export function validateGeometry(g: Geometry) {
   if (
     !g ||

@@ -11,16 +11,8 @@ import {
   type RecordData,
   type Snapshot,
 } from "./domain";
-export interface Repository {
-  list(): Promise<RecordData[]>;
-  commit(changes: Change[], gardenId?: string): Promise<void>;
-  travel(gardenId: string, direction: "undo" | "redo"): Promise<void>;
-  history(gardenId: string): Promise<History>;
-  export(gardenId?: string): Promise<Snapshot>;
-  import(value: unknown, options?: { replaceWorkspace?: boolean }): Promise<void>;
-  subscribe(listener: () => void): () => void;
-  close(): Promise<void>;
-}
+import type { Repository } from "./repositoryContract";
+export type { Repository } from "./repositoryContract";
 function storageError(error: unknown): Error {
   if (error instanceof DomainError) return error;
   const e = error as Error;

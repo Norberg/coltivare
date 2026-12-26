@@ -1,4 +1,4 @@
-import type { Geometry, Point } from "./domain";
+import type { Geometry, Point } from "./domain.ts";
 
 // Numerical tolerance in normalized geometry, not a polygonal approximation of curves.
 const EPS = 1e-10;
