@@ -44,7 +44,7 @@ export const editTools = [
                   fields: {
                     type: "object",
                     description:
-                      "Record fields e.g. name, width, height, gardenId, geometry, plantId, additionalPlants, cellPlantIds, targetId, eventType and date. A planting gets its primary snapshot from plantId when omitted.",
+                      "Record fields e.g. name, width, height, gardenId, geometry, plantId, seedId, additionalPlants, cellPlantIds, cellSeedIds, targetId, eventType and date. A planting gets its primary snapshot from plantId when omitted.",
                   },
                 },
               },

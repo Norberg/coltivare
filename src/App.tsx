@@ -1196,6 +1196,25 @@ export function App({
                           </p>
                         );
                       })()}
+                    {chosen.kind === "plantGrid" &&
+                      chosen.cellSeedIds?.some(Boolean) && (
+                        <p className="hint">
+                          Kopplade fröer:{" "}
+                          {[
+                            ...new Set(
+                              chosen.cellSeedIds.filter(Boolean) as string[],
+                            ),
+                          ]
+                            .map((id) => {
+                              const s = records.find((r) => r.id === id);
+                              return s
+                                ? `${s.name}${s.variety ? ` – ${s.variety}` : ""}`
+                                : "";
+                            })
+                            .filter(Boolean)
+                            .join(", ")}
+                        </p>
+                      )}
                     {chosen.unknownStart && <p>Etableringsdatum saknas.</p>}
                     <div className="stack">
                       {chosen.geometry && (
@@ -1865,7 +1884,10 @@ function Seeds({
                   )}
                   {(() => {
                     const linkedPlantings = records.filter(
-                      (r) => r.kind === "planting" && r.seedId === seed.id,
+                      (r) =>
+                        (r.kind === "planting" && r.seedId === seed.id) ||
+                        (r.kind === "plantGrid" &&
+                          r.cellSeedIds?.includes(seed.id)),
                     );
                     if (linkedPlantings.length === 0) return null;
                     return (

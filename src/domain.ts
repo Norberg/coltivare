@@ -89,6 +89,7 @@ export interface RecordData {
   columns?: number;
   rows?: number;
   cellPlantIds?: (string | null)[];
+  cellSeedIds?: (string | null)[];
 }
 export interface Change {
   before?: RecordData;
@@ -431,6 +432,7 @@ export function validateRecords(records: RecordData[]) {
       "columns",
       "rows",
       "cellPlantIds",
+      "cellSeedIds",
     ];
     if (Object.keys(r).some((key) => !allowedKeys.includes(key)))
       fail("Posten innehåller okända fält.");
@@ -559,7 +561,22 @@ export function validateRecords(records: RecordData[]) {
         )
           fail("Ogiltig växt i rutnätet.");
       }
+      if (r.cellSeedIds !== undefined) {
+        if (
+          !Array.isArray(r.cellSeedIds) ||
+          r.cellSeedIds.length !== r.columns! * r.rows!
+        )
+          fail("Frökopplingar i växtrutnätet måste matcha antalet rutor.");
+        for (const seedId of r.cellSeedIds) {
+          if (seedId === null) continue;
+          if (typeof seedId !== "string")
+            fail("Ogiltig frökoppling i växtrutnätet.");
+          ref(seedId, "seed");
+        }
+      }
     }
+    if (r.cellSeedIds !== undefined && r.kind !== "plantGrid")
+      fail("Endast växtrutnät får ha cellfrökopplingar.");
     if (r.kind === "planting") {
       ref(r.plantId, "plant");
       if (!Number.isInteger(r.count) || r.count! < 1)

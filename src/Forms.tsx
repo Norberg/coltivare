@@ -480,15 +480,27 @@ export function RecordForm({
                     const cellPlantIds = Array<string | null>(
                       columns * rows,
                     ).fill(null);
+                    const cellSeedIds = draft.cellSeedIds
+                      ? Array<string | null>(columns * rows).fill(null)
+                      : undefined;
                     for (let row = 0; row < Math.min(rows, draft.rows!); row++)
                       for (
                         let column = 0;
                         column < Math.min(columns, draft.columns!);
                         column++
-                      )
+                      ) {
                         cellPlantIds[row * columns + column] =
                           draft.cellPlantIds![row * draft.columns! + column];
-                    edit({ columns, rows, cellPlantIds });
+                        if (cellSeedIds && draft.cellSeedIds)
+                          cellSeedIds[row * columns + column] =
+                            draft.cellSeedIds[row * draft.columns! + column];
+                      }
+                    edit({
+                      columns,
+                      rows,
+                      cellPlantIds,
+                      ...(cellSeedIds ? { cellSeedIds } : {}),
+                    });
                   }}
                 />
               </label>
@@ -499,23 +511,69 @@ export function RecordForm({
             flytta eller ändra dess storlek.
           </p>
           <div className="plant-grid-cell-fields">
-            {draft.cellPlantIds?.map((plantId, index) => (
-              <label className="field" key={index}>
-                Rad {Math.floor(index / draft.columns!) + 1}, kolumn{" "}
-                {(index % draft.columns!) + 1}
-                <select
-                  value={plantId || ""}
-                  onChange={(e) => {
-                    const cellPlantIds = [...draft.cellPlantIds!];
-                    cellPlantIds[index] = e.target.value || null;
-                    edit({ cellPlantIds });
-                  }}
-                >
-                  <option value="">Tom cell</option>
-                  <PlantSelectOptions records={records} />
-                </select>
-              </label>
-            ))}
+            {draft.cellPlantIds?.map((plantId, index) => {
+              const seedId = draft.cellSeedIds?.[index] || "";
+              const seeds = records
+                .filter((r) => r.kind === "seed")
+                .sort(
+                  (a, b) =>
+                    a.name.localeCompare(b.name, "sv") ||
+                    (a.variety || "").localeCompare(b.variety || "", "sv"),
+                );
+              const rowNum = Math.floor(index / draft.columns!) + 1;
+              const colNum = (index % draft.columns!) + 1;
+              return (
+                <div key={index}>
+                  <label className="field">
+                    Rad {rowNum}, kolumn {colNum}
+                    <select
+                      value={plantId || ""}
+                      onChange={(e) => {
+                        const cellPlantIds = [...draft.cellPlantIds!];
+                        cellPlantIds[index] = e.target.value || null;
+                        edit({ cellPlantIds });
+                      }}
+                    >
+                      <option value="">Tom cell</option>
+                      <PlantSelectOptions records={records} />
+                    </select>
+                  </label>
+                  {seeds.length > 0 && (
+                    <select
+                      aria-label={`Frö för rad ${rowNum}, kolumn ${colNum}`}
+                      value={seedId}
+                      onChange={(e) => {
+                        const nextId = e.target.value || null;
+                        const cellSeedIds = draft.cellSeedIds
+                          ? [...draft.cellSeedIds]
+                          : Array<string | null>(
+                              draft.columns! * draft.rows!,
+                            ).fill(null);
+                        cellSeedIds[index] = nextId;
+                        const pickedSeed = nextId
+                          ? seeds.find((s) => s.id === nextId)
+                          : undefined;
+                        if (pickedSeed?.plantId && !plantId) {
+                          const cellPlantIds = [...draft.cellPlantIds!];
+                          cellPlantIds[index] = pickedSeed.plantId;
+                          edit({ cellPlantIds, cellSeedIds });
+                        } else {
+                          edit({ cellSeedIds });
+                        }
+                      }}
+                    >
+                      <option value="">Inget kopplat frö</option>
+                      {seeds.map((seed) => (
+                        <option key={seed.id} value={seed.id}>
+                          {seed.name}
+                          {seed.variety ? ` – ${seed.variety}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </fieldset>
       )}

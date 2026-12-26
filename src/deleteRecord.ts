@@ -94,6 +94,19 @@ export function deleteRecordChanges(
       changes.push({ before: candidate, after });
     }
     if (
+      record.kind === "seed" &&
+      candidate.kind === "plantGrid" &&
+      candidate.cellSeedIds?.includes(record.id)
+    ) {
+      const after = {
+        ...candidate,
+        cellSeedIds: candidate.cellSeedIds.map((id) =>
+          id === record.id ? null : id,
+        ),
+      };
+      changes.push({ before: candidate, after });
+    }
+    if (
       record.kind === "garden" &&
       candidate.kind === "workspace" &&
       candidate.lastGardenId === record.id

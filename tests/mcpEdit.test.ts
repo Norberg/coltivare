@@ -435,19 +435,42 @@ test("creates, lists and updates seeds via MCP and rejects unsafe seed links", a
       }),
     ).version,
   ).toBe(4);
-  expect(
-    content(await call("lista_poster", { kind: "planting" })).records[0],
-  ).toMatchObject({ id: plantingId, seedId });
-
+  const createdGridId = content(
+    await call("lista_poster", { kind: "plantGrid" }),
+  ).records[0].id;
   expect(
     content(
       await call("redigera_poster", {
         expectedVersion: 4,
-        operations: [{ action: "delete", id: seedId }],
+        operations: [
+          {
+            action: "update",
+            id: createdGridId,
+            fields: { cellSeedIds: [seedId] },
+          },
+        ],
       }),
     ).version,
   ).toBe(5);
   expect(
     content(await call("lista_poster", { kind: "planting" })).records[0],
+  ).toMatchObject({ id: plantingId, seedId });
+  expect(
+    content(await call("lista_poster", { kind: "plantGrid" })).records[0],
+  ).toMatchObject({ id: createdGridId, cellSeedIds: [seedId] });
+
+  expect(
+    content(
+      await call("redigera_poster", {
+        expectedVersion: 5,
+        operations: [{ action: "delete", id: seedId }],
+      }),
+    ).version,
+  ).toBe(6);
+  expect(
+    content(await call("lista_poster", { kind: "planting" })).records[0],
   ).not.toHaveProperty("seedId");
+  expect(
+    content(await call("lista_poster", { kind: "plantGrid" })).records[0],
+  ).toMatchObject({ id: createdGridId, cellSeedIds: [null] });
 });

@@ -198,6 +198,7 @@ export class WorkspaceState implements Repository {
           for (const key of [
             "gardenId",
             "plantId",
+            "seedId",
             "plantingId",
             "objectId",
             "targetId",
@@ -217,6 +218,10 @@ export class WorkspaceState implements Repository {
             }));
           if (result.cellPlantIds)
             result.cellPlantIds = result.cellPlantIds.map((id) =>
+              id ? ids.get(id)! : null,
+            );
+          if (result.cellSeedIds)
+            result.cellSeedIds = result.cellSeedIds.map((id) =>
               id ? ids.get(id)! : null,
             );
           return result;
